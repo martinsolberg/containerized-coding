@@ -6,12 +6,15 @@ RUN apt-get update && apt-get install -y \
     ca-certificates \
     gnupg \
     git \
-    zsh \
     && rm -rf /var/lib/apt/lists/*
 
 # Create dev user matching the host UID (1000 is common; adjust if needed)
 ARG UID=1000
-RUN useradd -m -u ${UID} -s /bin/zsh dev
+RUN useradd -m -u ${UID} -s /bin/bash dev
+
+# Copy opencode config and agents into the image
+COPY opencode /home/dev/.config/opencode
+RUN chown -R dev:dev /home/dev/.config/opencode
 
 # Ensure dev-owned parent directories for mounted state
 RUN mkdir -p /home/dev/.local && chown -R dev:dev /home/dev/.local
@@ -34,8 +37,8 @@ USER dev
 RUN curl -fsSL https://opencode.ai/install | bash
 ENV PATH="/home/dev/.opencode/bin:${PATH}"
 
-# Prevent zsh-newuser-install prompt and set a minimal zshrc
-RUN touch /home/dev/.zshrc
+# Prevent bash-newuser-install prompt
+RUN touch /home/dev/.bashrc
 
 WORKDIR /workspace
 

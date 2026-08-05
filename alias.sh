@@ -1,4 +1,4 @@
-#!/usr/bin/env zsh
+#!/usr/bin/env bash
 
 oc() {
   local project_root
@@ -11,15 +11,10 @@ oc() {
   project_name=$(basename "$project_root")
   local container_name="opencode-${project_name}"
 
-  local config_dir="$HOME/.config/opencode"
-  local state_dir="$HOME/.local/share/opencode"
-
   if ! podman container exists "$container_name"; then
     podman run -d --name "$container_name" \
       --userns=keep-id \
       -v "${project_root}:/workspace" \
-      -v "${config_dir}:/home/dev/.config/opencode" \
-      -v "${state_dir}:/home/dev/.local/share/opencode" \
       opencode
   fi
 
@@ -27,5 +22,5 @@ oc() {
     podman start "$container_name" >/dev/null
   fi
 
-  podman exec -it "$container_name" zsh
+  podman exec -it --user dev --workdir /workspace "$container_name" /bin/bash -c "opencode"
 }
