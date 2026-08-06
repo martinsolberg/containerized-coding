@@ -10,11 +10,13 @@ oc() {
   local project_name
   project_name=$(basename "$project_root")
   local container_name="opencode-${project_name}"
+  local state_dir="$HOME/.local/share/opencode"
 
   if ! podman container exists "$container_name"; then
     podman run -d --name "$container_name" \
       --userns=keep-id \
       -v "${project_root}:/workspace" \
+      -v "${state_dir}:/home/dev/.local/share/opencode" \
       opencode
   fi
 
