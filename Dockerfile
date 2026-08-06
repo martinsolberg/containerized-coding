@@ -26,6 +26,7 @@ RUN curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm
 # host UID, so this is effectively "you" -- /workspace files stay yours.
 RUN curl -fsSL https://opencode.ai/install | bash
 ENV PATH="/root/.opencode/bin:${PATH}"
+ENV CONTAINERIZED_CODING=1
 
 # Prevent bash-newuser-install prompt
 RUN touch /root/.bashrc
